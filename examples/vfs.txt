@@ -1,0 +1,12 @@
+# Сравните список в строке VFS / для трех разных источников
+conf-dump
+ls
+ls /
+cd /
+cd
+ls a b
+cd a b
+conf-dump x
+unknown
+exit x
+# Для завершения вручную введите exit

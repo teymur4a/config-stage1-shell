@@ -1,10 +1,14 @@
 """Разбор команд и управление сеансом."""
 
 
+from .vfs import VFS
+
+
 class Shell:
     """Обрабатывает только встроенные команды эмулятора."""
 
     def __init__(self, vfs="", script=""):
+        self.fs = VFS(vfs)
         self.vfs = vfs
         self.script = script
         self.closed = False

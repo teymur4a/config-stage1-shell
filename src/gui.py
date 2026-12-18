@@ -69,6 +69,8 @@ class Terminal:
     def startup(self):
         """Показывает настройки и воспроизводит стартовый сценарий."""
         self.write(self.shell.config())
+        names = sorted(self.shell.fs.root.children)
+        self.write("VFS /: " + (", ".join(names) or "(пусто)"))
         path = self.shell.script
         if not path:
             return
