@@ -73,3 +73,58 @@ class VFS:
             return decode("", source, None)
         except RecursionError as exc:
             raise ValueError("слишком большая глубина VFS") from exc
+
+    def resolve(self, path):
+        """Проходит путь по компонентам, не выходя выше корня."""
+        node = self.root if path.startswith("/") else self.cwd
+        for part in path.split("/"):
+            if not node.is_dir():
+                raise ValueError(f"{node.name}: не каталог")
+            if part in ("", "."):
+                continue
+            if part == "..":
+                node = node.parent or node
+            elif part in node.children:
+                node = node.children[part]
+            else:
+                raise ValueError(f"{path}: путь не найден")
+        return node
+
+    def change(self, path="/"):
+        node = self.resolve(path)
+        if not node.is_dir():
+            raise ValueError(f"{path}: не каталог")
+        self.cwd = node
+        return ""
+
+    def pwd(self):
+        names = []
+        node = self.cwd
+        while node.parent:
+            names.append(node.name)
+            node = node.parent
+        return "/" + "/".join(reversed(names))
+
+    def listing(self, path="."):
+        node = self.resolve(path)
+        if not node.is_dir():
+            return node.name
+        return "  ".join(sorted(node.children))
+
+    def tree(self, path="."):
+        """Итеративный обход с сохранением отступов соседних ветвей."""
+        start = self.resolve(path)
+        lines = [path]
+        stack = [(start, "")]
+        while stack:
+            node, prefix = stack.pop()
+            if node is not start:
+                lines.append(prefix + node.name)
+                prefix = prefix[:-4] + (
+                    "    " if prefix.endswith("└── ") else "│   "
+                )
+            keys = sorted(node.children, reverse=True)
+            for index, key in enumerate(keys):
+                branch = "├── " if index else "└── "
+                stack.append((node.children[key], prefix + branch))
+        return "\n".join(lines)

@@ -1,0 +1,27 @@
+# Запуск с deep.json
+pwd
+date
+ls
+ls /home
+tree /
+cd /home/student
+pwd
+tree
+ls photo.bin
+tree photo.bin
+cd ./docs
+ls ..
+cd ..
+cd
+cd ../../
+pwd
+# Ожидаемые ошибки
+cd readme.txt
+ls missing
+tree /missing
+ls a b
+cd a b
+tree a b
+date extra
+pwd extra
+pwd

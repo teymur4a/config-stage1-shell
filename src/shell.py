@@ -1,6 +1,8 @@
 """Разбор команд и управление сеансом."""
 
 
+from datetime import datetime
+
 from .vfs import VFS
 
 
@@ -13,15 +15,18 @@ class Shell:
         self.script = script
         self.closed = False
         self.commands = {
-            "ls": (0, 1, self.listing),
-            "cd": (0, 1, self.change),
+            "ls": (0, 1, self.fs.listing),
+            "cd": (0, 1, self.fs.change),
+            "pwd": (0, 0, self.fs.pwd),
+            "date": (0, 0, self.date),
+            "tree": (0, 1, self.fs.tree),
             "exit": (0, 0, self.quit),
             "conf-dump": (0, 0, self.config),
         }
 
     @property
     def prompt(self):
-        return "$ "
+        return self.fs.pwd() + " $ "
 
     def execute(self, line):
         """Разбирает строку и проверяет число аргументов до вызова."""
@@ -36,11 +41,9 @@ class Shell:
             raise ValueError(f"{name}: неверное число аргументов")
         return handler(*args)
 
-    def listing(self, path=""):
-        return f"ls {path}".rstrip()
-
-    def change(self, path=""):
-        return f"cd {path}".rstrip()
+    @staticmethod
+    def date():
+        return datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S %z")
 
     def quit(self):
         self.closed = True
