@@ -4,12 +4,15 @@
 class Shell:
     """Обрабатывает только встроенные команды эмулятора."""
 
-    def __init__(self):
+    def __init__(self, vfs="", script=""):
+        self.vfs = vfs
+        self.script = script
         self.closed = False
         self.commands = {
             "ls": (0, 1, self.listing),
             "cd": (0, 1, self.change),
             "exit": (0, 0, self.quit),
+            "conf-dump": (0, 0, self.config),
         }
 
     @property
@@ -38,3 +41,7 @@ class Shell:
     def quit(self):
         self.closed = True
         return ""
+
+    def config(self):
+        """Выводит параметры текущего сеанса."""
+        return f"vfs={self.vfs}\nscript={self.script}"

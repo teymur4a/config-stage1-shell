@@ -65,3 +65,23 @@ class Terminal:
         except (ValueError, OSError) as exc:
             self.write(f"Ошибка: {source}{exc}", "error")
         self.label.configure(text=self.shell.prompt)
+
+    def startup(self):
+        """Показывает настройки и воспроизводит стартовый сценарий."""
+        self.write(self.shell.config())
+        path = self.shell.script
+        if not path:
+            return
+        try:
+            with open(path, encoding="utf-8-sig") as file:
+                lines = file.read().splitlines()
+        except (ValueError, OSError) as exc:
+            self.write(f"Ошибка: {path}: {exc}", "error")
+            return
+        for number, line in enumerate(lines, 1):
+            command = line.partition("#")[0].strip()
+            if command:
+                self.run_line(command, f"{path}:{number}: ")
+            if self.shell.closed:
+                self.root.destroy()
+                break

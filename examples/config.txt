@@ -1,0 +1,8 @@
+# Пример запуска с параметрами
+conf-dump
+ls
+cd /
+ls /
+conf-dump extra  # неверные аргументы
+unknown
+conf-dump
