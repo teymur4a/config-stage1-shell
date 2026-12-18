@@ -1,0 +1,44 @@
+# Начальное состояние и создание
+vfs-load examples/deep.json
+cd /home/student
+touch first.txt
+touch first.txt
+touch /tmp/empty
+touch docs
+ls
+mv first.txt second.txt
+mv second.txt docs
+mv docs/second.txt /tmp/empty
+mv docs reports
+cd reports
+mv /home /tmp
+pwd
+tree /
+# Ожидаемые ошибки. После них дерево должно сохраниться.
+touch
+touch a b
+touch missing/a
+touch notes.txt/a
+mv
+mv notes.txt
+mv x y z
+mv missing new
+mv notes.txt notes.txt
+mv / /tmp
+mv /tmp /tmp/home
+mv draft notes.txt
+vfs-load
+vfs-load a b
+vfs-load examples/missing.json
+vfs-load examples/bad.json
+pwd
+tree /
+# Успешная замена и сброс пути
+vfs-load examples/files.json
+conf-dump
+pwd
+ls
+vfs-load examples/min.json
+tree /
+vfs-load examples/deep.json
+tree /

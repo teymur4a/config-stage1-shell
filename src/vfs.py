@@ -128,3 +128,63 @@ class VFS:
                 branch = "├── " if index else "└── "
                 stack.append((node.children[key], prefix + branch))
         return "\n".join(lines)
+
+    def target(self, path):
+        """Возвращает каталог назначения и последнее имя пути."""
+        parent, slash, name = path.rpartition("/")
+        check_name(name)
+        folder = self.resolve(parent + slash or ".")
+        return folder, name
+
+    def touch(self, path):
+        """Создаёт пустой файл или обновляет время существующего узла."""
+        if path.endswith("/") or path.split("/")[-1] in (".", ".."):
+            node = self.resolve(path)
+        else:
+            folder, name = self.target(path)
+            node = folder.children.get(name)
+            if node is None:
+                node = Node(name, folder, b"")
+                folder.children[name] = node
+                folder.modified = time_ns()
+        node.modified = time_ns()
+        return ""
+
+    def destination(self, source, path):
+        """Существующий каталог принимает узел под исходным именем."""
+        if path.endswith("/") or path.split("/")[-1] in (".", ".."):
+            return self.resolve(path), source.name
+        folder, name = self.target(path)
+        existing = folder.children.get(name)
+        if existing and existing.is_dir():
+            return existing, source.name
+        return folder, name
+
+    @staticmethod
+    def validate_move(source, folder, name):
+        """Проверяет все ограничения до изменения дерева."""
+        current = folder
+        while current:
+            if current is source:
+                raise ValueError("нельзя переместить каталог внутрь себя")
+            current = current.parent
+        existing = folder.children.get(name)
+        if existing is source:
+            raise ValueError("источник и назначение совпадают")
+        if existing and (source.is_dir() or existing.is_dir()):
+            raise ValueError("конфликт имён каталога и назначения")
+
+    def move(self, old, new):
+        """Переименовывает узел, сохраняя ссылки из вложенных каталогов."""
+        source = self.resolve(old)
+        if not source.parent or old.rstrip("/").split("/")[-1] in (".", ".."):
+            raise ValueError("нельзя перемещать корень, . или ..")
+        folder, name = self.destination(source, new)
+        self.validate_move(source, folder, name)
+        previous = source.parent
+        del previous.children[source.name]
+        source.name = name
+        source.parent = folder
+        folder.children[name] = source
+        previous.modified = folder.modified = time_ns()
+        return ""

@@ -31,3 +31,20 @@ class StartupTests(unittest.TestCase):
         self.window.shell.script = "missing.txt"
         self.window.startup()
         self.assertEqual(self.window.write.call_args.args[-1], "error")
+
+    def test_scenarios(self):
+        for name, count in (("basic", 8), ("changes", 16), ("vfs", 5)):
+            self.window.shell = Shell(
+                "examples/deep.json", f"examples/{name}.txt",
+            )
+            self.window.write.reset_mock()
+            self.window.startup()
+            calls = self.window.write.call_args_list
+            self.assertEqual(sum(c.args[-1] == "error" for c in calls), count)
+            self.assertEqual(self.window.shell.execute("pwd"), "/")
+
+    def test_script_exit(self):
+        self.window.shell.script = "examples/exit.txt"
+        self.window.root = Mock()
+        self.window.startup()
+        self.window.root.destroy.assert_called_once()

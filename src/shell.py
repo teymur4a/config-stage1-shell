@@ -20,13 +20,20 @@ class Shell:
             "pwd": (0, 0, self.fs.pwd),
             "date": (0, 0, self.date),
             "tree": (0, 1, self.fs.tree),
+            "touch": (1, 1, self.fs.touch),
+            "mv": (2, 2, self.fs.move),
+            "vfs-load": (1, 1, self.load),
             "exit": (0, 0, self.quit),
             "conf-dump": (0, 0, self.config),
         }
 
     @property
     def prompt(self):
-        return self.fs.pwd() + " $ "
+        path = self.fs.pwd()
+        limit = 32
+        if len(path) > limit:
+            path = "…" + path[-limit:]
+        return path + " $ "
 
     def execute(self, line):
         """Разбирает строку и проверяет число аргументов до вызова."""
@@ -52,3 +59,10 @@ class Shell:
     def config(self):
         """Выводит параметры текущего сеанса."""
         return f"vfs={self.vfs}\nscript={self.script}"
+
+    def load(self, path):
+        """Заменяет дерево только после успешной проверки нового JSON."""
+        root = VFS.read(path)
+        self.fs.root = self.fs.cwd = root
+        self.vfs = path
+        return f"Загружена VFS: {path}"

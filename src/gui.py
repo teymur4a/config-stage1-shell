@@ -8,7 +8,7 @@ from tkinter.scrolledtext import ScrolledText
 BACKGROUND = "#101923"
 TEXT = "#e5edf5"
 ACCENT = "#67e8bb"
-FONT = ("TkFixedFont", 12)
+FONT = "TkFixedFont"
 
 
 def title():
